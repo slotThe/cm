@@ -27,14 +27,17 @@ C* sel(D *d, W w, U *n) { // return selection
     W(*p, hn=strtol(p,&p,10); p++; hs=M(hn+1); DOj(hn, _(C x=pj;hj=adjust)); hs[hn]='\0'; p+=hn+1; $(++i>=sz,break));                   \
     nh=i; free(buf);
 
+I is_ws(C c) { return c == ' ' || c == '\n'; }
+C* strip(C *s) { W(is_ws(*s),s++); $(*s==0,R NULL); C *e=s+strlen(s)-1; W(e>s&&is_ws(*e),e--); e[1]='\0'; R s; }
+
 I main(I argc, C* argv[]) {
-    F *f; C *buf,*p,*cs; U nh,i,cn,n; S *h; // file, buf, p-to-buf, selection, #hist, i, #selection, #(bytes)file, history
+    F *f; C *buf,*p,*cs; U nh,i,n; S *h; // file, buf, p-to-buf, selection, #hist, i, #selection, #(bytes)file, history
     D *d=XOpenDisplay(NULL); $(!d, fprintf(stderr,"Cannot open X display\n"); R 1); W w=XCreateSimpleWindow(d,DefaultRootWindow(d),0,0,1,1,0,0,0);
     $(argc<=1, HR(SER(x)); DO(nh,P("%s\n",hs);free(hs));free(h);Xclean())   // print hist file (most recent first)
     $(!strcmp(argv[1],"--help") || !strcmp(argv[1],"-h"), HELP)             // print help
     $(!strcmp(argv[1],"daemon"),                                            // start daemon
-      W(1, HR(x=='\0'?'0':x);
-           $((cs=sel(d,w,&cn)), f=fopen(hf,"w"); HP(cn,cs); DO(nh,$(strcmp(cs,hs)!=0,HP(hn,hs))); free(cs); fclose(f));
+      W(1, HR(x=='\0'?'0':x); C *s;
+           $((cs=sel(d,w)) && (s=strip(cs)), f=fopen(hf,"w"); HP(strlen(s),s); DO(nh,$(strcmp(s,hs)!=0,HP(hn,hs))); free(cs); fclose(f));
            DO(nh,free(hs));free(h); usleep(1e6));
        Xclean())
     {C* s=strdup(argv[1]);DO(strlen(s),s[i]=DES(s[i])); FORK(adv(d,w,s)); free(s);} // advertise primary selection/clipboard
