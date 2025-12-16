@@ -14,11 +14,11 @@ int adv(D *d, W w, C *x) { // advertise selection
 C* sel(D *d, W w) { // return selection
     T n,t; clock_gettime(CLOCK_MONOTONIC,&n); t=n; t.tv_sec+=5; // now, timeout (5s)
     A sd = XIntern("XSEL_DATA"); XConvertSelection(d,XIntern("PRIMARY"),XIntern("UTF8_STRING"),sd,w,CurrentTime); XFlush(d);
-    Xe(C(SelectionNotify, clock_gettime(CLOCK_MONOTONIC,&n); $(n.tv_sec>t.tv_sec || e.xselection.property==None,R NULL)goto found));
- found: {
-      A t; I fmt; U n,b; UC *data=NULL; XGetWindowProperty(d,w,sd,0,~0L,False,AnyPropertyType,&t,&fmt,&n,&b,&data);
-      C *r=strdup((C*)data); XFree(data); XDeleteProperty(d,w,sd); R r;
-    }
+    Xe(C(SelectionNotify, clock_gettime(CLOCK_MONOTONIC,&n);
+         $(n.tv_sec>t.tv_sec || e.xselection.property==None,R NULL){ // else
+             A t; I fmt; U n,b; UC *data=NULL; XGetWindowProperty(d,w,sd,0,~0L,False,AnyPropertyType,&t,&fmt,&n,&b,&data);
+             C *r=strdup((C*)data); XFree(data); XDeleteProperty(d,w,sd); R r;
+         }));
 }
 
 #define HR(adjust) /* Read file; adjust has access to the current char as x  */                                                         \
