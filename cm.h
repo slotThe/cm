@@ -1,12 +1,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 #include <X11/Xatom.h>
 #include <X11/Xlib.h>
 
 typedef int I; typedef char C; typedef unsigned long U; typedef unsigned char UC; typedef void V; typedef struct { U n; C *s; } S;
-typedef FILE F; typedef Window W; typedef Display D; typedef Atom A; typedef XEvent X;  typedef XSelectionEvent XS; typedef XSelectionRequestEvent XSR;
+typedef FILE F; typedef Window W; typedef Display D; typedef Atom A; typedef XEvent X;  typedef XSelectionEvent XS; typedef XSelectionRequestEvent XSR; typedef struct timespec T;
 
 #define hf         "/home/slot/repos/cm/test.hist"
 #define sz         500           // Max history size

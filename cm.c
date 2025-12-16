@@ -2,22 +2,22 @@
 
 int adv(D *d, W w, C *x) { // advertise selection
     A pri=XIntern("PRIMARY"), clp=XIntern("CLIPBOARD"), ts=XIntern("TARGETS"), utf8=XIntern("UTF8_STRING"); U m=0; XAcquireSelection(pri,clp);
-    Xe(C(SelectionClear, m|=2*(e.xselection.selection==pri)+(e.xselection.selection==clp); $(m==3,goto ret);)
+    Xe(C(SelectionClear, m|=2*(e.xselection.selection==pri)+(e.xselection.selection==clp); $(m==3,Xclean();R 1))
        C(SelectionRequest,
          XSR req=e.xselectionrequest; XS res; res.type=SelectionNotify; res.requestor=req.requestor; res.selection=req.selection; res.target=req.target; res.time=req.time; res.property=req.property;
          $(req.target==ts, _(A sup[]={ts,utf8,XA_STRING}; XChangeProperty(d,req.requestor,req.property,XA_ATOM,32,PropModeReplace,(UC*)sup,3)))
          $(req.target==utf8||req.target==XA_STRING, XChangeProperty(d,req.requestor,req.property,req.target,8,PropModeReplace,(UC*)x,strlen(x)))
          {res.property=None;}
          XSendEvent(d,req.requestor,False,0,(X*)&res)));
-  ret: Xclean(); R 1;
 }
 
-C* sel(D *d, W w, U *n) { // return selection
-    A prop = XIntern("XSEL_DATA"); XConvertSelection(d,XIntern("PRIMARY"),XIntern("UTF8_STRING"),prop,w,CurrentTime); XFlush(d);
-    Xe(C(SelectionNotify,$(e.xselection.property==None,R NULL)goto found));
+C* sel(D *d, W w) { // return selection
+    T n,t; clock_gettime(CLOCK_MONOTONIC,&n); t=n; t.tv_sec+=5; // now, timeout (5s)
+    A sd = XIntern("XSEL_DATA"); XConvertSelection(d,XIntern("PRIMARY"),XIntern("UTF8_STRING"),sd,w,CurrentTime); XFlush(d);
+    Xe(C(SelectionNotify, clock_gettime(CLOCK_MONOTONIC,&n); $(n.tv_sec>t.tv_sec || e.xselection.property==None,R NULL)goto found));
  found: {
-      A typ; I fmt; U bafter; UC *data=NULL; XGetWindowProperty(d,w,prop,0,~0L,False,AnyPropertyType,&typ,&fmt,n,&bafter,&data);
-      C *r=strdup((C*)data); XFree(data); XDeleteProperty(d,w,prop); R r;
+      A t; I fmt; U n,b; UC *data=NULL; XGetWindowProperty(d,w,sd,0,~0L,False,AnyPropertyType,&t,&fmt,&n,&b,&data);
+      C *r=strdup((C*)data); XFree(data); XDeleteProperty(d,w,sd); R r;
     }
 }
 
